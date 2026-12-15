@@ -1,0 +1,31 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Thiết lập .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Biên dịch và đóng gói NSIS
+        shell: pwsh
+        run: |
+          choco install nsis -y
+          $env:Path += ";C:\Program Files (x86)\NSIS"
+          .\build.ps1
+
+      - name: Xuất file cài đặt .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiniBrowser-Setup
+          path: dist/*.exe
