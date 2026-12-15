@@ -1,0 +1,140 @@
+<Window x:Class="MiniBrowser.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MiniBrowser" Width="1200" Height="780" MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource TabBarBrush}"
+        Loaded="Window_Loaded" PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Hàng 0: các tab -->
+        <Grid Grid.Row="0" Margin="8,6,8,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ListBox x:Name="TabList" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                     ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                     SelectionChanged="TabList_SelectionChanged">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Width="176" Height="34">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}"
+                                    Width="22" Height="22" Margin="0,0,6,0" FontSize="9"
+                                    Content="&#xE711;" ToolTip="Đóng tab" Click="CloseTab_Click"/>
+                            <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="10,0,8,0">
+                                <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image Source="{Binding Favicon}"/>
+                            </Grid>
+                            <TextBlock Text="{Binding Title}" FontSize="12" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextBrush}"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30"
+                    Margin="4,0,0,3" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Content="&#xE710;" ToolTip="Tab mới (Ctrl+T)" Click="NewTab_Click"/>
+        </Grid>
+
+        <!-- Hàng 1: thanh điều hướng -->
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" Padding="8,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BackBtn" Grid.Column="0" Style="{StaticResource IconButton}"
+                        Content="&#xE72B;" ToolTip="Quay lại" Click="Back_Click"/>
+                <Button x:Name="FwdBtn" Grid.Column="1" Style="{StaticResource IconButton}"
+                        Content="&#xE72A;" ToolTip="Tiến tới" Click="Forward_Click"/>
+                <Button Grid.Column="2" Style="{StaticResource IconButton}"
+                        Content="&#xE72C;" ToolTip="Tải lại (F5)" Click="Reload_Click"/>
+                <Button Grid.Column="3" Style="{StaticResource IconButton}"
+                        Content="&#xE80F;" ToolTip="Trang chủ" Click="Home_Click"/>
+
+                <Border Grid.Column="4" Margin="6,0" Height="34" CornerRadius="17"
+                        Background="{DynamicResource InputBrush}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderThickness" Value="1.5"/>
+                            <Setter Property="BorderBrush" Value="Transparent"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBox x:Name="AddressBox" BorderThickness="0" Background="Transparent"
+                             Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
+                             VerticalContentAlignment="Center" Padding="14,0" FontSize="13"
+                             KeyDown="AddressBox_KeyDown" GotKeyboardFocus="AddressBox_GotFocus"/>
+                </Border>
+
+                <Button x:Name="ThemeBtn" Grid.Column="5" Style="{StaticResource IconButton}"
+                        ToolTip="Đổi giao diện Sáng/Tối" Click="Theme_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Hàng 2: nơi chứa các WebView2 -->
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}">
+            <Grid x:Name="ContentHost"/>
+        </Border>
+
+        <!-- Hàng 3: thanh tải xuống -->
+        <Border x:Name="DownloadBar" Grid.Row="3" Visibility="Collapsed" Padding="8"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="28" Height="28"
+                        VerticalAlignment="Top" FontSize="11" Content="&#xE711;"
+                        ToolTip="Ẩn thanh tải xuống" Click="CloseDownloads_Click"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="DownloadList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="250" Margin="0,0,8,0" Padding="12,8" CornerRadius="10"
+                                        Background="{DynamicResource InputBrush}" Cursor="Hand"
+                                        ToolTip="Nhấp để mở tệp khi tải xong"
+                                        MouseLeftButtonUp="DownloadItem_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding FileName}" FontSize="12" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextBrush}"/>
+                                        <ProgressBar Margin="0,6" Minimum="0" Maximum="100" Value="{Binding Progress}"/>
+                                        <TextBlock Text="{Binding Status}" FontSize="11"
+                                                   Foreground="{DynamicResource MutedBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
