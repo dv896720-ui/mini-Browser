@@ -9,8 +9,10 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Tải mã nguồn
-        uses: actions/checkout@v4
+      - name: Tải mã nguồn trực tiếp từ main
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch main https://github.com{{ github.repository }}.git .
 
       - name: Thiết lập .NET 8
         uses: actions/setup-dotnet@v4
