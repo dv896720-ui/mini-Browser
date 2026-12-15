@@ -20,7 +20,6 @@ jobs:
       - name: Biên dịch và đóng gói NSIS
         shell: pwsh
         run: |
-          choco install nsis -y
           $env:Path += ";C:\Program Files (x86)\NSIS"
           .\build.ps1
 
